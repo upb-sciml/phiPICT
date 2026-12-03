@@ -268,7 +268,7 @@ __global__ void PISO_build_matrix(DomainGPU<scalar_t> *p_domain,
 						}
 					}
 					
-					diag += (1 - slip) * 2 * viscosity_p * alpha_p[dim];
+					diag += (1 - slip) * 2 * viscosity_p * getLaplaceCoefficientPrescribedBoundary<scalar_t>(pos, bound, s_block, s_domain.numDims, alpha_p[dim]);
 					indices[bound+1] = -1; //invalid/unused
 				}
 			}
@@ -524,7 +524,7 @@ __global__ void PISO_build_matrix_GRAD(DomainGPU<scalar_t> *p_domain,
 					}
 				}
 				//diag += (1 + 1 - slip*2) * viscosity * alpha_p[dim];
-				viscosity_grad += (1 - slip)*2  * alpha_p[dim] * diagGrad;
+				viscosity_grad += (1 - slip)*2  * getLaplaceCoefficientPrescribedBoundary<scalar_t>(pos, bound, s_block, s_domain.numDims, alpha_p[dim]) * diagGrad;
 				
 			}
 			

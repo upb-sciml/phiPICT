@@ -722,6 +722,25 @@ __device__ inline scalar_t getLaplaceCoefficientOrthogonalBoundaryFixedDimSwitch
 	}
 }
 
+// Orthogonal Laplace coefficient of the prescribed boundary face `bound` of the cell at pos, for the
+// matrix diagonal. It must be the coefficient the RHS uses for the boundary value (the boundary's face
+// transform, 1 without one). On curved walls the cell coefficient differs from it, and mixing them
+// prescribes a wrong effective boundary value.
+template <typename scalar_t>
+__device__ inline scalar_t getLaplaceCoefficientPrescribedBoundary(const I4 &pos, const index_t bound, const BlockGPU<scalar_t> &block, const index_t nDims, const scalar_t alphaCell){
+	I4 tempPos = pos;
+	tempPos.w = axisFromBound(bound);
+	tempPos.a[axisFromBound(bound)] = 0;
+	switch(block.boundaries[bound].type){
+		case BoundaryType::FIXED:
+			return getLaplaceCoefficientOrthogonalBoundaryFixedDimSwitch(tempPos, &block.boundaries[bound].fb, nDims);
+		case BoundaryType::DIRICHLET_VARYING:
+			return getLaplaceCoefficientOrthogonalBoundaryVaryingDimSwitch(tempPos, &block.boundaries[bound].vdb, nDims);
+		default:
+			return alphaCell;
+	}
+}
+
 template <typename scalar_t>
 __device__ inline scalar_t getFaceAreaOrthogonalBoundaryFixedDimSwitch(const I4 pos, const FixedBoundaryGPU<scalar_t> *p_bound, const index_t nDims){
 	switch(nDims){
