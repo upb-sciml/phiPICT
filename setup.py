@@ -29,7 +29,7 @@ CSRC = os.path.join(ROOT, "csrc", "phipict")
 # Base URL for files referenced by the README on PyPI (needs a public repo)
 RAW_URL = "https://raw.githubusercontent.com/upb-sciml/phiPICT/main/"
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 # torch minor version and CUDA version of this build, e.g. ("2.14", "12.6")
 TORCH_MINOR = ".".join(torch.__version__.split("+")[0].split(".")[:2])
