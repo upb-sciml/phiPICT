@@ -293,6 +293,14 @@ class EnvStateSnapshot:
                         self._bounds.append(
                             (getter, setter, t.data_ptr(), t._version, t.clone())
                         )
+        # Keep the boundary data (and velocity sources) of the snapshot alive.
+        # ``restore`` takes a tensor with the saved data pointer and version as
+        # untouched by the step; a step that replaces one (``setVelocity`` in an
+        # advective outflow hook) could otherwise get the freed address back from
+        # the caching allocator, with version 0 again, and the restore would
+        # skip it. Restored environments then carried outflow data of different
+        # substeps, and the boundary fluxes of the next step were not balanced.
+        self._alive = [getter() for getter, *_ in self._bounds]
 
     def _env_rows(self, t: torch.Tensor) -> torch.Tensor:
         """``t`` as ``[B, -1]``: block fields are ``[B, ...]``, flat vectors B parts."""
